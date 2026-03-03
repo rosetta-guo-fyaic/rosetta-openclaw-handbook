@@ -1,0 +1,107 @@
+# OpenClaw Slack App Manifest
+#
+# ============================================
+# 使用方法：
+# ============================================
+# 1. 访问 https://api.slack.com/apps
+# 2. 创建新 App → 选择 "From an app manifest"
+# 3. 选择你的 Workspace
+# 4. 粘贴此 YAML 内容
+# 5. 点击 Create
+# 6. 进入 App → Install to Workspace
+# 7. 复制 Bot User OAuth Token (xoxb-...)
+# 8. 生成 App-Level Token：
+#    - 左侧 Basic Information → App-Level Tokens
+#    - Generate Token and Scopes
+#    - 添加 connections:write scope
+#    - 复制 xapp-... token
+# 9. 将 Token 填入 ~/.openclaw/openclaw.json
+#
+# ============================================
+# 重要：OpenClaw 配置（不在 Manifest 里）
+# ============================================
+# 在 openclaw.json 的 channels.slack 中添加：
+#
+# "requireMention": false,    # 不需要 @ 也能响应
+# "ackReaction": "eyes",      # 收到消息时加 reaction
+# "groupPolicy": "open"       # 允许所有频道
+#
+# ============================================
+
+display_information:
+  name: OpenClaw
+  description: AI 助手 - 你的人类代理龙虾
+  background_color: "#8B4513"
+  long_description: "OpenClaw 是一个本地运行的 AI 助手，可以通过 Slack 进行对话。"
+
+features:
+  bot_user:
+    display_name: OpenClaw
+    always_online: true
+
+oauth_config:
+  redirect_urls:
+    - "http://localhost:18789/slack/oauth/callback"
+  scopes:
+    bot:
+      # ==========================================
+      # 消息读取权限 - 让机器人能收到所有消息
+      # ==========================================
+      - channels:history        # 读取公共频道消息（不用 @ 也能收到）
+      - groups:history          # 读取私有频道消息
+      - im:history              # 读取 DM 消息
+      - mpim:history            # 读取多人 DM 消息
+
+      # ==========================================
+      # 消息发送权限
+      # ==========================================
+      - chat:write              # 发送消息
+      - chat:write.public       # 发送到任意频道（即使未加入）
+      - chat:write.customize    # 自定义消息样式
+
+      # ==========================================
+      # Reaction 权限 - 收到消息时加 👀
+      # ==========================================
+      - reactions:write         # 添加 reaction
+      - reactions:read          # 读取 reaction
+
+      # ==========================================
+      # 用户/频道信息
+      # ==========================================
+      - users:read              # 读取用户信息
+      - users:read.email        # 读取用户邮箱
+      - channels:read           # 读取频道列表
+      - groups:read             # 读取私有频道列表
+      - team:read               # 读取团队信息
+
+      # ==========================================
+      # 文件相关（可选，用于发送图片/文件）
+      # ==========================================
+      - files:read              # 读取文件
+      - files:write             # 上传文件
+
+      # ==========================================
+      # Thread 相关
+      # ==========================================
+      - channels:manage         # 管理频道
+      - groups:manage           # 管理私有频道
+
+settings:
+  # ==========================================
+  # Socket Mode - OpenClaw 使用此模式
+  # ==========================================
+  socket_mode_enabled: true
+
+  # ==========================================
+  # 事件订阅 - 接收所有消息，不仅仅是 @提及
+  # ==========================================
+  event_subscriptions:
+    bot_events:
+      - message.channels        # 公共频道所有消息 ← 关键！不用 @ 也能收到
+      - message.groups          # 私有频道所有消息
+      - message.im              # DM 消息
+      - message.mpim            # 多人 DM 消息
+      - app_mention             # @提及 事件（保留兼容）
+
+  org_deploy_enabled: false
+  token_rotation_enabled: false
